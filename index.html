@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة الطلاب - تسجيل الدخول</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #1e1e2f; /* لون خلفية داكن */
+            color: #f8f9fa; /* لون النص */
+        }
+        .header {
+            background-color: #007bff; /* لون الشريط العلوي */
+            color: #ffffff; /* لون النص */
+            text-align: center;
+            padding: 20px 0;
+            font-size: 36px; /* حجم خط كبير */
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+            cursor: pointer; /* يجعل المؤشر يشير إلى أن العنصر قابل للنقر */
+        }
+        .sub-header {
+            text-align: center;
+            font-size: 24px; /* حجم خط تحت الشريط */
+            margin: 10px 0;
+            color: #ffffff; /* لون النص */
+        }
+        .login-container {
+            max-width: 400px;
+            margin: 50px auto;
+            padding: 30px;
+            background: rgba(35, 39, 42, 0.9); /* لون خلفية داكن */
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 24px;
+            color: #ffffff; /* لون النص */
+        }
+        input[type="text"], input[type="password"], select {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: 1px solid #444; /* لون الحدود */
+            border-radius: 5px;
+            background: #2c2f33; /* لون خلفية الحقول */
+            color: #ffffff; /* لون النص */
+            font-size: 16px; /* حجم النص */
+            transition: border 0.3s;
+        }
+        input[type="text"]:focus, input[type="password"]:focus, select:focus {
+            border: 1px solid #6a11cb; /* لون الحدود عند التركيز */
+            outline: none;
+        }
+        button {
+            width: 100%;
+            padding: 15px;
+            background: #6a11cb; /* لون الزر */
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 18px; /* حجم النص */
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #2575fc; /* لون الزر عند التمرير */
+        }
+        .loading {
+            text-align: center;
+            font-size: 24px;
+            margin-top: 100px;
+            color: white;
+        }
+        .option {
+            background: #6c757d; /* لون خلفية الخيارات */
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center; /* محاذاة العناصر عموديًا */
+        }
+        .option i {
+            margin-left: 10px; /* مسافة بين الأيقونة والنص */
+            color: #ffffff; /* لون الأيقونة */
+        }
+        .option:hover {
+            background: #5a6268; /* لون الخلفية عند التمرير */
+        }
+        .data {
+            display: none;
+            margin-top: 10px;
+            padding: 10px;
+            background: #343a40; /* لون خلفية البيانات */
+            border-radius: 5px;
+            border-left: 5px solid #6a11cb;
+        }
+        .grades-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        .grades-table th, .grades-table td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+            color: white; /* لون النص داخل الجدول */
+        }
+        .grades-table th {
+            background: #6a11cb;
+        }
+        .college-info {
+            display: none; /* إخفاء المعلومات حتى يتم النقر */
+            margin: 20px auto;
+            padding: 20px;
+            background: rgba(35, 39, 42, 0.9);
+            border-radius: 10px;
+            max-width: 600px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header" onclick="toggleOptions()">
+    UMS
+</div>
+<div class="sub-header">
+    Business University
+</div>
+
+<!-- قسم تسجيل الدخول -->
+<div class="login-container" id="login-container">
+    <h2>تسجيل الدخول</h2>
+    <input type="text" id="username" placeholder="اسم المستخدم" required>
+    <input type="password" id="password" placeholder="كلمة المرور" required>
+    <select id="college" required>
+        <option value="تجارة" selected>كلية تجارة</option>
+        <option value="هندسة">كلية هندسة</option>
+        <option value="طب">كلية طب</option>
+        <option value="علوم">كلية علوم</option>
+        <option value="آداب">كلية آداب</option>
+    </select>
+    <button onclick="login()"><i class="fas fa-sign-in-alt"></i> تسجيل الدخول</button>
+</div>
+
+<!-- صفحة التحميل -->
+<div class="loading" id="loading" style="display: none;">
+    برجاء الانتظار لتحميل البيانات...
+</div>
+
+<!-- قسم لوحة التحكم -->
+<div class="container" id="dashboard" style="display: none;">
+    <h2>لوحة التحكم</h2>
+
+    <div class="option" onclick="toggleData('student-data')">
+        بيانات الطالب <i class="fas fa-user-graduate"></i>
+        <div class="data" id="student-data">
+            <table class="grades-table">
+                <thead>
+                    <tr>
+                        <th>اسم الطالب</th>
+                        <th>الفرقة</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>عبدالرحمن سيد جمعه علي</td>
+                        <td>الفرقة الثالثة تجارة</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="option" onclick="toggleData('fees-data')">
+        المصاريف الدراسية <i class="fas fa-dollar-sign"></i>
+        <div class="data" id="fees-data">
+            <table class="grades-table">
+                <thead>
+                    <tr>
+                        <th>الوصف</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>تم تسديد المصاريف الدراسية للعام الدراسي 2025</td>
+                    </tr>
+                    <tr>
+                        <td>يوجد رسوم سمر بمبلغ وقدره 800 جنيه</td>
+                    </tr>
+                    <tr>
+                        <td>تم تسدد مصاريف السمر</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="option" onclick="toggleData('grades-first-semester')">
+        نتيجة الترم الأول <i class="fas fa-book-open"></i>
+        <div class="data" id="grades-first-semester">
+            <table class="grades-table">
+                <thead>
+                    <tr>
+                        <th>المادة</th>
+                        <th>الدرجة</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>انجليزي</td>
+                        <td>مقبول</td>
+                    </tr>
+                    <tr>
+                        <td>اصول التكاليف</td>
+                        <td>جيد</td>
+                    </tr>
+                    <tr>
+                        <td>اداره الموارد البشريه</td>
+                        <td>جيد جداً</td>
+                    </tr>
+                    <tr>
+                        <td>تطبيقات الحاسب الالي</td>
+                        <td>مقبول</td>
+                    </tr>
+                    <tr>
+                        <td>انجليزي</td>
+                        <td>مقبول</td>
+                    </tr>
+                    <tr>
+                        <td>اقتصاد دولي</td>
+                        <td>جيد</td>
+                    </tr>
+                    <tr>
+                        <td>دراسات تجاريه باللغه الانجليزيه</td>
+                        <td>جيد</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- تم حذف قسم نتيجة الترم الثاني -->
+
+    <!-- معلومات كلية التجارة -->
+    <div class="option" onclick="toggleCollegeInfo()">
+        معلومات عن كلية التجارة <i class="fas fa-building"></i>
+    </div>
+    <div class="college-info" id="college-info">
+        <h3>كلية التجارة - جامعة عين شمس</h3>
+        <p>تأسست كلية التجارة بجامعة عين شمس في عام 1950. تهدف الكلية إلى إعداد خريجين مؤهلين في مجالات التجارة وإدارة الأعمال.</p>
+        <p>تقدم الكلية برامج دراسات متنوعة تشمل:</p>
+        <ul>
+            <li>إدارة الأعمال</li>
+            <li>المحاسبة</li>
+            <li>الاقتصاد</li>
+            <li>التسويق</li>
+        </ul>
+        <p>تسعى الكلية إلى تحقيق التميز الأكاديمي من خلال التعليم والبحث العلمي.</p>
+    </div>
+</div>
+
+<script>
+    function login() {
+        var username = document.getElementById("username").value;
+        var password = document.getElementById("password").value;
+        var college = document.getElementById("college").value;
+
+        // التحقق من اسم المستخدم وكلمة المرور
+        if (username === "30406291401032" && password === "aA@5678" && college === "تجارة") {
+            document.getElementById("login-container").style.display = "none"; // إخفاء قسم تسجيل الدخول
+            document.getElementById("loading").style.display = "block"; // عرض صفحة التحميل
+
+            // الانتظار لمدة ثلاث ثوانٍ ثم عرض لوحة التحكم
+            setTimeout(function() {
+                document.getElementById("loading").style.display = "none"; // إخفاء صفحة التحميل
+                document.getElementById("dashboard").style.display = "block"; // عرض لوحة التحكم
+            }, 3000);
+        } else {
+            alert("اسم المستخدم أو كلمة المرور أو الكلية غير صحيحة");
+        }
+    }
+
+    function toggleData(id) {
+        var dataDiv = document.getElementById(id);
+        var options = document.querySelectorAll('.data'); // الحصول على جميع أقسام البيانات
+        options.forEach(option => {
+            if (option !== dataDiv) {
+                option.style.display = 'none'; // إغلاق جميع الخيارات الأخرى
+            }
+        });
+
+        if (dataDiv.style.display === "none" || dataDiv.style.display === "") {
+            dataDiv.style.display = "block";
+        } else {
+            dataDiv.style.display = "none";
+        }
+    }
+
+    function toggleOptions() {
+        var options = document.querySelectorAll('.option');
+        options.forEach(option => {
+            option.style.display = option.style.display === 'block' ? 'none' : 'block';
+        });
+    }
+
+    function toggleCollegeInfo() {
+        var collegeInfo = document.getElementById('college-info');
+        collegeInfo.style.display = collegeInfo.style.display === 'block' ? 'none' : 'block';
+    }
+</script>
+
+</body>
+</html>
